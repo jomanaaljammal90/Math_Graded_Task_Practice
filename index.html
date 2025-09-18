@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🌸 Million Math Princess — Grade 4 Review</title>
+<style>
+  :root{
+    --pink:#ff6fb7;
+    --lav:#b388ff;
+    --bg:#fff6fb;
+    --ink:#2d2a32;
+    --card:#ffffff;
+    --good:#00c853;
+    --bad:#ff1744;
+    --shadow: 0 12px 35px rgba(179,136,255,.25);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; font-family: ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 800px at 80% -10%, #f0e8ff, transparent),
+      radial-gradient(800px 600px at 0% 100%, #ffe7f3, transparent),
+      var(--bg);
+  }
+  header{
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    padding:14px 16px; position:sticky; top:0; z-index:5;
+    background: linear-gradient(90deg, var(--lav), var(--pink));
+    color:#fff; box-shadow: var(--shadow);
+  }
+  header h1{margin:0; font-size: clamp(18px, 3.8vw, 28px)}
+  .sub{opacity:.95; font-size:12px}
+  .controls .pill{
+    border:none; padding:10px 14px; border-radius:999px; cursor:pointer;
+    background:#ffe3f2; color:#7a2b59; font-weight:700; box-shadow:none; border:1px solid #ffd0ea;
+  }
+  .wrap{max-width:1100px; margin:24px auto 40px; padding:0 16px; display:grid; grid-template-columns: 1.15fr .85fr; gap:16px}
+  @media (max-width: 900px){ .wrap{grid-template-columns:1fr} }
+  .card{background:var(--card); border-radius:18px; padding:16px; box-shadow: var(--shadow)}
+  .center{text-align:center}
+  .status{display:flex; gap:12px; align-items:center; justify-content:center; flex-wrap:wrap}
+  .badge{padding:6px 10px; border-radius:999px; background:#f5ecff; color:#5a3ab8; border:1px solid #e5defe; font-weight:700}
+  .lives{font-size:22px}
+  .score{font-weight:900; color:#5a3ab8}
+  .prompt{font-weight:800; color:#6b3fb4; text-align:center; margin-top:4px}
+  .questionBox{
+    display:flex; align-items:center; justify-content:center; gap:16px; flex-wrap:wrap; margin:12px 0;
+  }
+  .bigWord{
+    font-size: clamp(22px, 6vw, 46px); font-weight:900; letter-spacing:1px;
+    background: linear-gradient(180deg, #5a3ab8, #c2185b);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .caption{font-size:14px; color:#7a4ca6; margin-top:6px; max-width:800px}
+  .choices{display:grid; grid-template-columns: repeat(2,minmax(160px,1fr)); gap:12px; margin-top:10px}
+  @media (max-width: 560px){ .choices{grid-template-columns:1fr} }
+  .choice{
+    padding:12px 14px; border-radius:14px; border:1px solid #efdefc; background:#fff; cursor:pointer;
+    font-weight:800; color:#5a3ab8; transition:.15s transform, .2s box-shadow;
+    box-shadow: 0 6px 18px rgba(100,40,200,.08); text-align:left
+  }
+  .choice code{font-weight:900}
+  .choice:hover{ transform: translateY(-2px); box-shadow: 0 8px 22px rgba(100,40,200,.12) }
+  .choice.good{background:#e9fff5; border-color:#c9f7e1; color:#057a3a}
+  .choice.bad{background:#ffeeee; border-color:#ffd0d0; color:#a3122a}
+  .row{display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:center}
+  .pill{
+    border:none; padding:10px 14px; border-radius:999px; cursor:pointer;
+    background:linear-gradient(90deg, var(--lav), var(--pink)); color:white; font-weight:800; letter-spacing:.2px;
+    box-shadow: 0 6px 18px rgba(179,136,255,.32);
+  }
+  .ghost{background:#f4eeff; color:#5a3ab8; box-shadow:none; border:1px solid #e1d8ff}
+  .hint{font-size:14px; padding:8px 10px; background:#f8f4ff; border-radius:10px; border:1px dashed #e5defe; color:#5a3ab8; display:none; max-width:820px; margin:8px auto 0}
+  .toast{position: fixed; left:50%; transform:translateX(-50%); bottom:20px; background:#2d2a32; color:white; padding:10px 14px; border-radius:12px; box-shadow:0 8px 20px rgba(0,0,0,.25); z-index:50; display:none}
+  canvas#confetti{position: fixed; inset:0; pointer-events:none; z-index:3}
+  .gameover{display:none; text-align:center}
+  .gameover h2{font-size: clamp(22px, 5vw, 36px); color:#a62b6a}
+  .modeTag{font-weight:900}
+</style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+  <header>
+    <div>
+      <h1>👑 Million Math Princess</h1>
+      <div class="sub">Expanded • Number Name • Standard • 10× relationships • Rounding • Compare — through millions</div>
+    </div>
+    <div class="controls">
+      <button class="pill ghost" id="musicToggle">Play Music</button>
+      <button class="pill ghost" id="helpBtn">How to play</button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <section class="card">
+      <div class="center">
+        <div class="status">
+          <span class="badge">Score: <span class="score" id="score">0</span></span>
+          <span class="badge">Lives: <span class="lives" id="lives">💖💖💖</span></span>
+          <span class="badge">Skill: <span class="modeTag" id="mode">—</span></span>
+        </div>
+
+        <div class="prompt" id="promptText">—</div>
+
+        <div class="questionBox">
+          <div class="bigWord" id="bigWord">—</div>
+          <div class="caption" id="caption">—</div>
+        </div>
+
+        <div class="choices" id="choices"></div>
+
+        <div class="row" style="margin-top:8px">
+          <button class="pill" id="newQ">🎀 New</button>
+          <button class="pill ghost" id="hintBtn">Hint</button>
+        </div>
+
+        <div class="hint" id="hintBox"></div>
+      </div>
+    </section>
+
+    <section class="card gameover" id="gameover">
+      <h2>💔 Game Over 💔</h2>
+      <p>Your final score: <b id="finalScore">0</b></p>
+      <button class="pill" id="restart">Play Again</button>
+    </section>
+
+    <section class="card">
+      <h3 style="margin-top:0">Visual Aid: Place‑Value Ladder</h3>
+      <p class="caption" style="text-align:left">Each step left is ×10.</p>
+      <div style="display:grid; grid-auto-flow:column; gap:6px; justify-content:center; align-items:end;">
+        <div class="badge">Millions</div>
+        <div class="badge">Hundred‑Thousands</div>
+        <div class="badge">Ten‑Thousands</div>
+        <div class="badge">Thousands</div>
+        <div class="badge">Hundreds</div>
+        <div class="badge">Tens</div>
+        <div class="badge">Ones</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast">Nice!</div>
+
+<script>
+  const $ = s => document.querySelector(s);
+  const fmt = n => n.toLocaleString();
+
+  // AUDIO
+  let actx=null, master=null, musicOn=false, musicTimer=null, beat=0;
+  function ensureAudio(){ if(actx) return; actx=new (window.AudioContext||window.webkitAudioContext)(); master=actx.createGain(); master.gain.value=.85; master.connect(actx.destination); }
+  function beep(freq=880, dur=.15, type="sine", vol=.3){ if(!actx) return; const o=actx.createOscillator(), g=actx.createGain(); o.type=type; o.frequency.value=freq; g.gain.value=vol; o.connect(g); g.connect(master); o.start(); o.stop(actx.currentTime+dur); }
+  function slide(f1,f2,dur=.35,type="triangle",vol=.25){ if(!actx) return; const o=actx.createOscillator(), g=actx.createGain(); g.gain.value=vol; o.type=type; o.frequency.setValueAtTime(f1, actx.currentTime); o.frequency.linearRampToValueAtTime(f2, actx.currentTime+dur); o.connect(g); g.connect(master); o.start(); o.stop(actx.currentTime+dur+.01); }
+  function good(){ slide(440,880,.22,"sawtooth",.25); beep(1320,.08,"square",.2); }
+  function bad(){ slide(200,80,.35,"sawtooth",.35); }
+  function kick(){ const o=actx.createOscillator(), g=actx.createGain(); o.type="sine"; o.frequency.setValueAtTime(130, actx.currentTime); o.frequency.exponentialRampToValueAtTime(40, actx.currentTime+.25); g.gain.setValueAtTime(.6, actx.currentTime); g.gain.exponentialRampToValueAtTime(.001, actx.currentTime+.25); o.connect(g); g.connect(master); o.start(); o.stop(actx.currentTime+.26); }
+  function snare(){ const len=actx.sampleRate*.08, buf=actx.createBuffer(1,len,actx.sampleRate); const data=buf.getChannelData(0); for(let i=0;i<len;i++) data[i]=Math.random()*2-1; const src=actx.createBufferSource(); src.buffer=buf; const g=actx.createGain(); g.gain.value=.25; const hp=actx.createBiquadFilter(); hp.type="highpass"; hp.frequency.value=2000; src.connect(hp); hp.connect(g); g.connect(master); src.start(); src.stop(actx.currentTime+.08); }
+  function startMusic(){ ensureAudio(); if(musicOn) return; musicOn=true; $("#musicToggle").textContent="Pause Music"; const notes=[392,494,587,659]; musicTimer=setInterval(()=>{ if(!musicOn) return; if(beat%4===0) kick(); else if(beat%2===0) snare(); const f=notes[beat%notes.length]; slide(f,f*1.03,.18,"triangle",.08); beat++; },400); }
+  function stopMusic(){ musicOn=false; $("#musicToggle").textContent="Play Music"; clearInterval(musicTimer); }
+  function toggleMusic(){ ensureAudio(); (musicOn?stopMusic:startMusic)(); }
+  $("#musicToggle").addEventListener("click", toggleMusic);
+
+  // CONFETTI
+  const cf=document.getElementById('confetti'); const cx=cf.getContext('2d'); let bits=[];
+  function blast(){ const W=cf.width=innerWidth, H=cf.height=innerHeight; bits=Array.from({length:150}, ()=>({x:Math.random()*W,y:-10,vy:2+Math.random()*3,vx:(Math.random()-.5)*2,size:5+Math.random()*7,rot:Math.random()*Math.PI,vr:(Math.random()-.5)*.2,hue:300+Math.random()*60})); let t=0;(function loop(){ cx.clearRect(0,0,W,H); bits.forEach(b=>{ b.x+=b.vx;b.y+=b.vy;b.rot+=b.vr;b.vy+=.02; cx.save();cx.translate(b.x,b.y);cx.rotate(b.rot); cx.fillStyle=`hsl(${b.hue},90%,70%)`; cx.fillRect(-b.size/2,-b.size/2,b.size,b.size/2); cx.restore();}); t++; if(t<180) requestAnimationFrame(loop); })(); }
+  function toast(msg){ const t=$("#toast"); t.textContent=msg; t.style.display="block"; clearTimeout(t._to); t._to=setTimeout(()=> t.style.display="none", 1200); }
+
+  // HELPERS
+  function rand(n){ return Math.floor(Math.random()*n); }
+  function pick(a){ return a[rand(a.length)]; }
+  function digits(n){ return String(n).split("").map(x=>+x); }
+  function pad3(n){ return String(n).padStart(3,"0"); }
+
+  // number names (up to 9,999,999)
+  const ONES=["zero","one","two","three","four","five","six","seven","eight","nine"];
+  const TEENS=["ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"];
+  const TENS=["","","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety"];
+  function hundredsToWords(n){
+    n=Number(n);
+    const h=Math.floor(n/100), r=n%100;
+    let out="";
+    if(h>0) out += ONES[h]+" hundred";
+    if(r>0){
+      if(out) out+=" ";
+      if(r<10) out += ONES[r];
+      else if(r<20) out += TEENS[r-10];
+      else{
+        const t=Math.floor(r/10), o=r%10;
+        out += TENS[t] + (o? "-"+ONES[o]:"");
+      }
+    }
+    return out || "zero";
+  }
+  function numberToWords(n){
+    n=Number(n);
+    const m=Math.floor(n/1_000_000);
+    const th=Math.floor((n%1_000_000)/1_000);
+    const h=n%1000;
+    let out=[];
+    if(m) out.push(hundredsToWords(m)+" million");
+    if(th) out.push(hundredsToWords(th)+" thousand");
+    if(h || (!m && !th)) out.push(hundredsToWords(h));
+    return out.join(" ");
+  }
+
+  // Expanded form
+  function expandedForm(n){
+    const s=String(n);
+    const parts=[];
+    for(let i=0;i<s.length;i++){
+      const d=+s[i];
+      const pow=s.length-1-i;
+      if(d!==0) parts.push(d+"×"+(10**pow).toLocaleString());
+    }
+    return parts.join(" + ");
+  }
+
+  // Rounding
+  const PLACES=[{name:"tens",v:10},{name:"hundreds",v:100},{name:"thousands",v:1000},{name:"ten-thousands",v:10000},{name:"hundred-thousands",v:100000},{name:"millions",v:1000000}];
+  function roundTo(n, placeV){ return Math.round(n/placeV)*placeV; }
+
+  // Relationship
+  const PLACE_NAMES=["Ones","Tens","Hundreds","Thousands","Ten‑Thousands","Hundred‑Thousands","Millions"];
+
+  // QUESTION MAKERS
+  function makeExpanded(){
+    const n = 1 + rand(9_999_999);
+    const correct = expandedForm(n);
+    const distractors = new Set();
+    while(distractors.size<3){
+      const s = String(n);
+      let i = rand(s.length);
+      if(+s[i]===0) i = (i+1)%s.length;
+      const d = Math.max(1, (+s[i]+(rand(8)+1))%10);
+      const pow = s.length-1-i;
+      const wrong = d+"×"+(10**pow).toLocaleString();
+      let parts = correct.split(" + ");
+      parts[i] = wrong;
+      distractors.add(parts.join(" + "));
+    }
+    return {
+      mode:"Expanded Form",
+      prompt:`Which is the <b>expanded form</b> of ${fmt(n)}?`,
+      display: fmt(n),
+      caption:"Add the value of each nonzero digit.",
+      correct, options: shuffle([correct, ...distractors])
+    };
+  }
+
+  function makeNumberName(){
+    const n = 1 + rand(9_999_999);
+    const correct = titleCase(numberToWords(n));
+    const opts = new Set([correct]);
+    while(opts.size<4){
+      const tweak = n + (rand(9)-4)* (10**rand(String(n).length-1));
+      const nn = Math.max(1, Math.min(9_999_999, tweak));
+      opts.add(titleCase(numberToWords(nn)));
+    }
+    return {
+      mode:"Number Name",
+      prompt:`What is the <b>number name</b> of ${fmt(n)}?`,
+      display: fmt(n),
+      caption:"Say millions, thousands, then hundreds.",
+      correct, options: shuffle([...opts])
+    };
+  }
+
+  function makeStandardFromExpanded(){
+    const m = 1 + rand(9); const h = pad3(rand(1000)); const t = pad3(rand(1000));
+    const n = m*1_000_000 + Number(h)*1000 + Number(t);
+    const correct = fmt(n);
+    const correctExp = expandedForm(n);
+    const opts = new Set([correct]);
+    while(opts.size<4){
+      const nn = Math.max(1, Math.min(9_999_999, n + (rand(19)-9) * (10**rand(6)) ));
+      opts.add(fmt(nn));
+    }
+    return {
+      mode:"Standard Form",
+      prompt:`Which is the <b>standard form</b> of: <code>${correctExp}</code>?`,
+      display: correctExp,
+      caption:"Combine the values into one number.",
+      correct, options: shuffle([...opts])
+    };
+  }
+
+  function makeRelationship(){
+    const digit = 1 + rand(9);
+    const pR = rand(7), diff = pick([0,1,2]);
+    const pL = Math.min(6, pR + diff);
+    const rel = pL===pR ? "equal" : (pL>pR ? (10**(pL-pR))+" times as much" : (10**(pR-pL))+" times as much");
+    function buildWith(d, p){
+      let arr = Array(7).fill(0).map(()=>rand(10));
+      arr[p]=d;
+      let total=0;
+      for(let i=0;i<7;i++) total += arr[i]*10**i;
+      return total;
+    }
+    const leftN = buildWith(digit, pL), rightN = buildWith(digit, pR);
+    const options = new Set([rel, "equal", "10 times as much", "100 times as much", "0.1 times as much", "0.01 times as much"]);
+    return {
+      mode:"10× Relationship",
+      prompt:`Compare the <b>underlined digits</b>. LEFT is … × RIGHT.`,
+      display: underlineDigit(leftN,pL) + "  &nbsp; vs &nbsp; " + underlineDigit(rightN,pR),
+      caption:`LEFT place: <b>${PLACE_NAMES[pL]}</b> • RIGHT place: <b>${PLACE_NAMES[pR]}</b>`,
+      correct: rel,
+      options: shuffle([...options]).slice(0,4)
+    };
+  }
+
+  function underlineDigit(n, p){
+    const s = fmt(n);
+    let count=0, out="";
+    for(let i=s.length-1;i>=0;i--){
+      const ch=s[i];
+      if(ch>='0' && ch<='9'){
+        if(count===p) out = '<span style="position:relative;display:inline-block"><span>'+ch+'</span><span style="position:absolute;left:0;right:0;height:6px;background:linear-gradient(90deg,var(--pink),var(--lav));bottom:-6px;border-radius:6px"></span></span>'+out;
+        else out = ch+out;
+        count++;
+      } else { out = ch+out; }
+    }
+    return out;
+  }
+
+  function makeRounding(){
+    const n = 1 + rand(9_999_999);
+    const place = pick(PLACES);
+    const correct = fmt(roundTo(n, place.v));
+    const opts = new Set([correct]);
+    while(opts.size<4){
+      const delta = (rand(3)-1) * place.v;
+      const guess = fmt(Math.max(0, Math.min(9_999_999, roundTo(n + delta, place.v))));
+      opts.add(guess);
+    }
+    return {
+      mode:"Rounding",
+      prompt:`Round ${fmt(n)} to the nearest <b>${place.name}</b>.`,
+      display: fmt(n),
+      caption:"5 or more rounds up; 4 or less rounds down.",
+      correct, options: shuffle([...opts])
+    };
+  }
+
+  function makeCompare(){
+    const a = 1 + rand(9_999_999), b = 1 + rand(9_999_999);
+    let correct = a>b?">":(a<b?"<":"=");
+    const options = shuffle([">","<","="]);
+    return {
+      mode:"Compare Numbers",
+      prompt:`Choose the correct sign to compare.`,
+      display:`${fmt(a)}  ___  ${fmt(b)}`,
+      caption:"Compare the biggest place first.",
+      correct, options
+    };
+  }
+
+  const MAKERS=[makeExpanded, makeNumberName, makeStandardFromExpanded, makeRelationship, makeRounding, makeCompare];
+
+  function shuffle(a){ return a.sort(()=>Math.random()-0.5); }
+  function titleCase(s){ return s.replace(/\b\w/g, c=>c.toUpperCase()); }
+
+  // GAME STATE
+  let score=0, lives=3, current=null, asked=new Set();
+
+  function buildChoices(opts){
+    const box=$("#choices"); box.innerHTML="";
+    opts.forEach(text=>{
+      const b=document.createElement("button");
+      b.className="choice";
+      b.innerHTML = (/[><=]/.test(text) ? `<code>${text}</code>` : text);
+      b.onclick=()=>check(text);
+      box.appendChild(b);
+    });
+  }
+
+  function newQuestion(){
+    $("#hintBox").style.display="none";
+    let q;
+    for(let tries=0; tries<10; tries++){
+      q = pick(MAKERS)();
+      const key = q.mode+"|"+q.display+"|"+q.correct;
+      if(!asked.has(key) || asked.size>400){ asked.add(key); break; }
+    }
+    current=q;
+    $("#mode").textContent = q.mode;
+    $("#promptText").innerHTML = q.prompt;
+    $("#bigWord").innerHTML = q.display;
+    $("#caption").innerHTML = q.caption;
+    buildChoices(q.options);
+  }
+
+  function check(sel){
+    ensureAudio();
+    const buttons=[...document.querySelectorAll(".choice")];
+    buttons.forEach(btn=>{
+      btn.disabled=true;
+      const t = btn.textContent.trim();
+      if(t===String(current.correct)) btn.classList.add("good");
+      else if(t===String(sel)) btn.classList.add("bad");
+    });
+    if(String(sel)===String(current.correct)){
+      score++; $("#score").textContent=score;
+      toast("Correct! ✨"); good(); blast(); setTimeout(newQuestion, 900);
+    } else {
+      lives--; $("#lives").textContent="💖".repeat(lives);
+      toast("Try again! ❌"); bad();
+      if(lives<=0) gameOver();
+      else setTimeout(()=> buttons.forEach(b=>b.disabled=false), 300);
+    }
+  }
+
+  function gameOver(){
+    stopMusic();
+    $("#finalScore").textContent = score;
+    $("#gameover").style.display="block";
+  }
+
+  function showHint(){
+    let hint="Use place value.";
+    if(current.mode==="Expanded Form") hint="Multiply each digit by its place value (1, 10, 100, …).";
+    if(current.mode==="Number Name") hint="Say millions, thousands, then hundreds. Use hyphens like twenty-one.";
+    if(current.mode==="Standard Form") hint="Add the parts from the expanded form.";
+    if(current.mode==="10× Relationship") hint="Each step left is ×10 (ten times). Right is ÷10 (one‑tenth).";
+    if(current.mode==="Rounding") hint="Look at the next digit. 5–9 round up; 0–4 round down.";
+    if(current.mode==="Compare Numbers") hint="Compare the biggest place first (millions, then hundred‑thousands…).";
+    const box=$("#hintBox"); box.textContent=hint; box.style.display="block";
+    beep(740,.12,"triangle",.18);
+  }
+
+  $("#newQ").addEventListener("click", ()=>{ ensureAudio(); document.getElementById("gameover").style.display="none"; newQuestion(); });
+  $("#hintBtn").addEventListener("click", ()=>{ ensureAudio(); showHint(); });
+  $("#restart").addEventListener("click", ()=>{
+    ensureAudio(); score=0; lives=3; asked.clear();
+    $("#score").textContent=score; $("#lives").textContent="💖💖💖";
+    document.getElementById("gameover").style.display="none"; startMusic(); newQuestion();
+  });
+  $("#helpBtn").addEventListener("click", ()=>{
+    alert(`How to play:
+• Six skills up to millions: Expanded form, Number name, Standard form, 10× relationships, Rounding, Compare.
+• Choose the correct answer. Correct = +1 point; Wrong = lose a heart. 3 hearts gone → Game Over.
+• Use Hint for a clue. Toggle music with the button.`);
+  });
+
+  newQuestion();
+</script>
+</body>
+</html>
